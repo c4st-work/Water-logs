@@ -1,0 +1,53 @@
+#include <string.h>
+
+typedef struct{
+    int x;
+    int y;
+    int step;
+}State;
+
+State queue[1000000];
+int front=0, rear=0;
+int visited[1000][1000];
+
+void pushin(int x, int y, int step){
+    if(visited[x][y]==0){
+        visited[x][y]=1;
+        queue[rear].x=x;
+        queue[rear].y=y;
+        queue[rear].step=step;
+        rear++;
+    }
+}
+
+int min(int a, int b){
+    return (a<b) ? a:b;
+}
+
+int main()
+{
+    int a, b, c;
+    memset(visited, 0, sizeof(visited));
+    scanf("%d %d %d", &a, &b, &c);
+    pushin(0, 0, 0);
+    visited[0][0]=1;
+    int ans=-1;
+    while(front<rear){
+        State cur=queue[front];
+        front++;
+        if(cur.x==c || cur.y==c){
+            ans=cur.step;
+            break;
+        }
+        int k;
+        pushin(cur.x, 0, cur.step+1);
+        pushin(0, cur.y, cur.step+1);
+        pushin(a, cur.y, cur.step+1);
+        pushin(cur.x, b, cur.step+1);
+        k=min(b-cur.y, cur.x);
+        pushin(cur.x-k, cur.y+k, cur.step+1);
+        k=min(cur.y, a-cur.x);
+        pushin(cur.x+k, cur.y-k, cur.step+1);
+    }
+    printf("%d", ans);
+}
